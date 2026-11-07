@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_scan_product_client" model="ir.actions.client">
+        <field name="name">Scan Product</field>
+        <field name="tag">scan_product.main</field>
+    </record>
+
+    <menuitem
+        id="menu_scan_product_root"
+        name="Pharma Scan"
+        sequence="10"
+        action="action_scan_product_client"
+        web_icon="barcodes,static/img/barcode.png"
+    />
+</odoo>

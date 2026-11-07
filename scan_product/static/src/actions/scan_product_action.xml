@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="scan_product.ScanProductAction">
+        <div class="o_scan_product_action">
+            <div class="o_scan_product_panel">
+                <div class="o_scan_product_toolbar">
+                    <div>
+                        <p class="o_scan_product_eyebrow">Pharmacy Kiosk</p>
+                        <h1>Ilac Bilgisi Tarama Ekrani</h1>
+                        <p class="o_scan_product_subtitle">
+                            Barkodu okutun, urun bilgilerini secilen dilde aninda gosterelim.
+                        </p>
+                    </div>
+                    <label class="o_scan_product_language">
+                        <span>Dil</span>
+                        <div class="o_scan_product_language_flags">
+                            <button
+                                t-foreach="state.availableLanguages"
+                                t-as="language"
+                                t-key="language.code"
+                                class="btn o_scan_product_language_flag"
+                                t-att-class="isActiveLanguage(language.code) ? 'o_scan_product_language_flag active' : 'o_scan_product_language_flag'"
+                                t-att-data-lang-code="language.code"
+                                t-att-title="language.name"
+                                t-on-click="onLanguageSelect"
+                            >
+                                <img t-if="language.flagUrl" t-att-src="language.flagUrl" t-att-alt="language.name"/>
+                                <span t-else="" t-esc="language.code"/>
+                                <small t-esc="language.code"/>
+                            </button>
+                        </div>
+                    </label>
+                </div>
+
+                <t t-if="state.selectedProduct">
+                    <div class="o_scan_product_detail_toolbar">
+                        <button class="btn btn-outline-secondary o_scan_product_back_button" t-on-click="backToResults">
+                            Back
+                        </button>
+                        <button class="btn btn-primary o_scan_product_detail_scan_button" t-on-click="onScanClick">
+                            Scan
+                        </button>
+                    </div>
+
+                    <div class="o_scan_product_detail_panel">
+                        <div class="o_scan_product_detail_header">
+                            <div>
+                                <p class="o_scan_product_result_label">Urun Detayi</p>
+                                <h2 t-esc="state.selectedProduct.name"/>
+                                <p class="o_scan_product_card_ref" t-if="state.selectedProduct.default_code">
+                                    Kod: <t t-esc="state.selectedProduct.default_code"/>
+                                </p>
+                            </div>
+                            <div class="o_scan_product_result_meta">
+                                <span class="badge rounded-pill text-bg-light" t-esc="state.selectedProduct.barcode"/>
+                                <span class="badge rounded-pill text-bg-success" t-if="state.lastScanSource" t-esc="scanSourceLabel"/>
+                            </div>
+                        </div>
+
+                        <div class="o_scan_product_detail_section">
+                            <h3>Aciklama</h3>
+                            <div class="o_scan_product_detail_html" t-if="state.selectedProduct.description" t-out="state.selectedProduct.descriptionMarkup"/>
+                            <p class="o_scan_product_card_copy" t-else="">
+                                Bu urun icin aciklama alani henuz doldurulmamis.
+                            </p>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <div class="o_scan_product_stage">
+                        <button class="btn btn-primary o_scan_product_scan_button" t-on-click="onScanClick">
+                            Scan
+                        </button>
+                        <div class="o_scan_product_entry_row">
+                            <div class="o_scan_product_barcode_field">
+                                <label for="pharma_scan_barcode_input">Barkod</label>
+                                <input
+                                    id="pharma_scan_barcode_input"
+                                    class="form-control"
+                                    type="text"
+                                    t-ref="barcodeInput"
+                                    t-model="state.barcode"
+                                    data-enable-barcode="true"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    placeholder="Barkodu okutun veya elle girin"
+                                    t-on-keydown="onBarcodeKeydown"
+                                    t-on-focus="onBarcodeFocus"
+                                />
+                            </div>
+                            <button class="btn o_scan_product_search_button" t-on-click="searchProducts">
+                                Urunu Bul
+                            </button>
+                        </div>
+                        <p class="o_scan_product_hint">
+                            <t t-if="isCameraSupported">
+                                Scan butonu arka kamerayi tercih eder. 1D barkodlar icin daha net odak verdigi icin on kameraya gore daha guvenilir calisir.
+                            </t>
+                            <t t-else="">
+                                Bu cihazda kamera tarama destegi yok. Elle barkod girerek yine urun arayabilirsiniz.
+                            </t>
+                        </p>
+                    </div>
+
+                    <div class="o_scan_product_result" t-if="state.searchPerformed">
+                        <div class="o_scan_product_result_header">
+                            <div>
+                                <p class="o_scan_product_result_label">
+                                    <t t-if="state.products.length">Urun Sonuclari</t>
+                                    <t t-else="">Sonuc Bulunamadi</t>
+                                </p>
+                                <h2 t-if="state.products.length">
+                                    <t t-esc="state.products.length"/> urun eslesti
+                                </h2>
+                                <h2 t-else="">
+                                    Barkod ile eslesen urun bulunamadi
+                                </h2>
+                            </div>
+                            <div class="o_scan_product_result_meta">
+                                <span class="badge rounded-pill text-bg-light" t-esc="state.barcode"/>
+                                <span class="badge rounded-pill text-bg-success" t-if="state.lastScanSource" t-esc="scanSourceLabel"/>
+                            </div>
+                        </div>
+
+                        <div class="o_scan_product_loading" t-if="state.isSearching">
+                            Urunler araniyor...
+                        </div>
+
+                        <div class="o_scan_product_cards" t-if="!state.isSearching &amp;&amp; state.products.length">
+                            <div class="o_scan_product_card" t-foreach="state.products" t-as="product" t-key="product.id">
+                                <div class="o_scan_product_card_header">
+                                    <div>
+                                        <h3 t-esc="product.name"/>
+                                        <p class="o_scan_product_card_ref" t-if="product.default_code">
+                                            Kod: <t t-esc="product.default_code"/>
+                                        </p>
+                                    </div>
+                                    <span class="badge rounded-pill text-bg-light" t-esc="product.barcode"/>
+                                </div>
+                                <div class="o_scan_product_card_copy o_scan_product_card_copy_html" t-if="product.description" t-out="product.descriptionMarkup"/>
+                                <p class="o_scan_product_card_copy" t-else="">
+                                    Bu urun icin aciklama alani henuz doldurulmamis.
+                                </p>
+                                <button class="btn btn-primary o_scan_product_detail_button" t-att-data-product-id="product.id" t-on-click="openProductDetailById">
+                                    Detayi Ac
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="o_scan_product_empty" t-if="!state.isSearching &amp;&amp; !state.products.length">
+                            Bu barkod icin eslesen urun bulunamadi. Barkodu kontrol edip tekrar deneyin.
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

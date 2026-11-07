@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_pharma_scan_extensions_root"
+        name="Products"
+        sequence="11"
+        web_icon="product,static/description/icon.png"
+    />
+
+    <menuitem
+        id="menu_pharma_scan_products"
+        name="Products"
+        parent="menu_pharma_scan_extensions_root"
+        sequence="1"
+        action="product.product_template_action"
+    />
+</odoo>
